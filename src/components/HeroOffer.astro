@@ -27,7 +27,7 @@
         <span class="price-discounted font-serif">&pound;62.50</span>
         <span class="price-savings font-sans">Save &pound;62.50</span>
       </div>
-      <div class="card-footer-spacer" aria-hidden="true"></div>
+      <p class="card-disclaimer font-sans">*&pound;125 - Non-member Fee</p>
     </div>
 
     <!-- Card 2: Teeth whitening -->
@@ -70,7 +70,7 @@
           </svg>
         </div>
         <span class="bonus-tagline text-dark font-sans"
-          >YOUR <span class="text-gold">FOUNDING MEMBER</span> BONUS</span
+          >YOUR <span class="text-gold">FOUNDING MEMBER</span> BONUS with</span
         >
         <h3 class="offer-card-title font-serif">
           Digital Dental Health Report
@@ -118,7 +118,7 @@
         Refundable before you book. Deducted from your hygiene appointment.
       </p>
       <p class="deposit-copy-secondary font-sans">
-        Pay the remaining balance when appointment bookings open.
+        Pay the remaining balance two weeks before your appointment
       </p>
       <button
         type="button"
@@ -135,14 +135,13 @@
         style="display: none;"
       >
         <div class="terms-box">
-          <p>
-            <strong>Founding Member Offer Terms:</strong> Valid for the first 1,000
-            verified founder sign-ups prior to official clinic opening. The &pound;10
-            reservation deposit is fully refundable at any point before booking confirmation,
-            and is credited toward your first hygiene & air polish appointment upon
-            booking. Teeth whitening is subject to in-clinic clinical suitability
-            assessment. One membership per person.
-          </p>
+          <p class="terms-title font-sans"><strong>Terms &amp; Conditions:</strong></p>
+          <ul class="terms-list font-sans">
+            <li>Valid for the first 1,000 verified founder sign-ups prior to official clinic opening.</li>
+            <li>The &pound;10 reservation deposit is fully refundable at any point before booking confirmation, and is credited toward your first hygiene &amp; air polish appointment upon booking.</li>
+            <li>Teeth whitening is subject to clinical suitability &amp; cannot be credited towards any other treatments.</li>
+            <li>One membership per person.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -511,11 +510,32 @@
     background-color: #f5efe6;
     border: 1px solid #e5ded5;
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 12px 16px;
     font-size: 0.74rem;
     color: #5e564f;
     line-height: 1.45;
     text-align: left;
+  }
+
+  .terms-title {
+    font-size: 0.78rem;
+    color: var(--text-dark, #181512);
+    margin-bottom: 6px;
+  }
+
+  .terms-list {
+    margin: 0;
+    padding-left: 18px;
+    list-style-type: disc;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .terms-list li {
+    font-size: 0.73rem;
+    line-height: 1.4;
+    color: #5e564f;
   }
 
   @keyframes fadeInTerms {

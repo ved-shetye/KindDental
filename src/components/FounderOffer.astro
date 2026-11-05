@@ -41,7 +41,7 @@
               >50% Off Hygiene & air polish</strong
             >
             <span class="benefit-desc">
-              Actual Price — <s class="price-strikethrough">&pound;125</s> &nbsp;·&nbsp;
+              Non-member Price — <s class="price-strikethrough">&pound;125</s> &nbsp;·&nbsp;
               Offer Price — <span class="price-offer">&pound;62.50</span>
             </span>
           </div>
@@ -67,7 +67,7 @@
           <div class="benefit-content">
             <strong class="benefit-headline">50% Off Teeth whitening</strong>
             <span class="benefit-desc">
-              Actual Price — <s class="price-strikethrough">&pound;300</s> &nbsp;·&nbsp;
+              Non-member Price — <s class="price-strikethrough">&pound;300</s> &nbsp;·&nbsp;
               Offer Price — <span class="price-offer">&pound;150</span>
             </span>
           </div>
@@ -151,6 +151,19 @@
             required
             class="form-input"
             autocomplete="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="founder-mobile" class="form-label">MOBILE</label>
+          <input
+            type="tel"
+            id="founder-mobile"
+            name="mobile"
+            placeholder="07123 456789"
+            required
+            class="form-input"
+            autocomplete="tel"
           />
         </div>
 
@@ -272,6 +285,9 @@
       const emailInput = document.getElementById(
         "founder-email",
       ) as HTMLInputElement;
+      const mobileInput = document.getElementById(
+        "founder-mobile",
+      ) as HTMLInputElement;
 
       if (!nameInput.value.trim()) {
         nameInput.focus();
@@ -281,6 +297,11 @@
       if (!emailInput.value.trim() || !emailInput.value.includes("@")) {
         emailInput.focus();
         emailInput.style.borderColor = "#EA695B";
+        return;
+      }
+      if (!mobileInput.value.trim()) {
+        mobileInput.focus();
+        mobileInput.style.borderColor = "#EA695B";
         return;
       }
 
@@ -298,6 +319,7 @@
       const memberData = {
         name: nameInput.value.trim(),
         email: emailInput.value.trim(),
+        mobile: mobileInput.value.trim(),
         spot: currentClaims,
         date: new Date().toISOString(),
       };
@@ -334,6 +356,16 @@
       localStorage.removeItem("kind_founder_member");
     });
   }
+
+  // Clear validation styling on typing
+  ["founder-name", "founder-email", "founder-mobile"].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener("input", () => {
+        (input as HTMLElement).style.borderColor = "";
+      });
+    }
+  });
 </script>
 
 <style>

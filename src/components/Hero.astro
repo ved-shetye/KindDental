@@ -69,8 +69,18 @@ import HeroOffer from "./HeroOffer.astro";
         id="open-video-btn"
         role="button"
         tabindex="0"
-        aria-label="Play Jane's story video"
+        aria-label="Play Poppy's story video"
       >
+        <!-- Hero Family Image (Responsive for Desktop & Mobile) -->
+        <img
+          src="/hero-family.jpg"
+          alt="Kind Dental Family Care"
+          class="hero-family-image"
+          loading="eager"
+          onerror="this.classList.add('is-fallback')"
+        />
+        <div class="video-card-overlay"></div>
+
         <!-- Top-left custom arch corner mark from video -->
         <div class="corner-mark top-left">
           <svg
@@ -122,14 +132,14 @@ import HeroOffer from "./HeroOffer.astro";
         </div>
 
         <div class="video-overlay-hint">
-          <span>Click to watch Jane's story</span>
+          <span>Click to watch Poppy's story</span>
         </div>
       </div>
 
       <!-- Below Video Sub-Hero: Call to Action -->
       <div class="hero-cta-group">
         <h2 class="sub-hero-heading font-serif">
-          Join Jane and beat the rush 🏃
+          Join Poppy and beat the rush 🏃
         </h2>
         <a href="#founder-offer" class="btn-pill-yellow hero-join-btn">
           JOIN NOW
@@ -306,10 +316,42 @@ import HeroOffer from "./HeroOffer.astro";
     box-shadow: 6px 6px 0px var(--border-ink);
   }
 
+  .hero-family-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.35s ease;
+    z-index: 1;
+  }
+
+  .hero-family-image.is-fallback {
+    display: none;
+  }
+
+  .video-card:hover .hero-family-image {
+    transform: scale(1.03);
+  }
+
+  .video-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 21, 18, 0.12);
+    transition: background 0.25s ease;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .video-card:hover .video-card-overlay {
+    background: rgba(24, 21, 18, 0.05);
+  }
+
   .corner-mark {
     position: absolute;
     pointer-events: none;
-    z-index: 2;
+    z-index: 3;
   }
 
   .corner-mark.top-left {
