@@ -313,6 +313,10 @@
         return;
       }
 
+      const marketingConsent = document.getElementById(
+        "agree-marketing",
+      ) as HTMLInputElement | null;
+
       const currentClaims = getStoredClaims() + 1;
       localStorage.setItem("kind_spots_claimed", String(currentClaims));
 
@@ -320,10 +324,40 @@
         name: nameInput.value.trim(),
         email: emailInput.value.trim(),
         mobile: mobileInput.value.trim(),
+        agree_marketing: !!(marketingConsent && marketingConsent.checked),
         spot: currentClaims,
         date: new Date().toISOString(),
       };
       localStorage.setItem("kind_founder_member", JSON.stringify(memberData));
+
+      // Asynchronously send lead to Boxly AI CRM
+      const leadPayload = {
+        name: memberData.name,
+        email: memberData.email,
+        mobile: memberData.mobile,
+        agree_marketing: memberData.agree_marketing,
+        spot: memberData.spot,
+      };
+
+      fetch("/api/boxly-lead", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(leadPayload),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.success && data.lead_id) {
+            console.log("Lead synced to Boxly AI CRM:", data.lead_id);
+            localStorage.setItem("kind_boxly_lead_id", data.lead_id);
+          } else {
+            console.warn("Boxly response:", data);
+          }
+        })
+        .catch((err) => {
+          console.warn("Boxly lead sync:", err);
+        });
 
       // Trigger Confetti!
       // @ts-ignore
@@ -354,6 +388,7 @@
       form.style.display = "flex";
       successBox.style.display = "none";
       localStorage.removeItem("kind_founder_member");
+      localStorage.removeItem("kind_boxly_lead_id");
     });
   }
 
