@@ -26,3 +26,9 @@ pnpm-debug.log*
 # Large media files and archives
 *.mp4
 *.zip
+!public/animated-video-kind.mp4
+!src/assets/Animated_Video_Kind.mp4
+!public/kind-reviews-1.mp4
+!public/kind-reviews-2.mp4
+!src/assets/Kind Reviews 1 draft 4.mp4
+!src/assets/Kind Reviews 2 draft 3.mp4

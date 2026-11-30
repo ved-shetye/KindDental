@@ -1,15 +1,18 @@
 ---
+import { Image } from "astro:assets";
 import HeroOffer from "./HeroOffer.astro";
+import familyImg from "../assets/Handcrafted knitted family of four.png";
 ---
 
 <section class="hero-section">
   <div class="container">
-    <!-- Top Hero Row: Headline on left, Countdown on right -->
+    <!-- Top Hero Row: Headline + Coming soon on left, Family on right, Countdown below -->
     <div class="hero-top-grid">
       <div class="hero-headline-block">
         <h1 class="hero-title font-serif">
-          The first<br />
-          of its kind. <span class="sparkle-emoji">✨</span>
+          The first
+          <br />
+          <span class="title-nowrap">of its kind. <span class="sparkle-emoji">✨</span></span>
         </h1>
         <!-- Playful yellow hand-drawn underline -->
         <svg
@@ -23,37 +26,56 @@ import HeroOffer from "./HeroOffer.astro";
             stroke="#F4BF3A"
             stroke-width="4.5"
             stroke-linecap="round"
-            stroke-linejoin="round"></path>
+            stroke-linejoin="round"
+          ></path>
         </svg>
-      </div>
 
-      <div class="hero-countdown-block">
         <div class="countdown-badge-wrapper">
           <span class="countdown-heading font-serif">Coming soon 🎉</span>
         </div>
+      </div>
 
+      <!-- Hero Family Image -->
+      <div class="hero-family-wrapper">
+        <Image
+          src={familyImg}
+          alt="Kind Dental handcrafted knitted family of four"
+          class="hero-family-img"
+          loading="eager"
+        />
+      </div>
+
+      <div class="hero-countdown-block">
         <div
           class="countdown-grid"
           id="countdown-timer"
           aria-label="Countdown to launch"
         >
           <div class="countdown-card">
-            <span class="countdown-value" id="days-val">164</span>
+            <span class="countdown-value" id="weeks-val">
+              18
+            </span>
+            <span class="countdown-label">WEEKS</span>
+          </div>
+          <div class="countdown-card">
+            <span class="countdown-value" id="days-val">
+              0
+            </span>
             <span class="countdown-label">DAYS</span>
           </div>
           <div class="countdown-card">
-            <span class="countdown-value" id="hours-val">15</span>
-            <span class="countdown-label">HRS</span>
-          </div>
-          <div class="countdown-card">
-            <span class="countdown-value" id="minutes-val">15</span>
-            <span class="countdown-label">MIN</span>
-          </div>
-          <div class="countdown-card">
-            <span class="countdown-value" id="seconds-val">43</span>
-            <span class="countdown-label">SEC</span>
+            <span class="countdown-value" id="hours-val">
+              09
+            </span>
+            <span class="countdown-label">HOURS</span>
           </div>
         </div>
+
+        <p class="countdown-minutes-seconds font-sans">
+          <span class="countdown-live-dot"></span>
+          <span id="minutes-val">35</span> mins <span id="seconds-val">03</span>{" "}
+          secs
+        </p>
 
         <p class="countdown-subtext">Launching on 5th April 2027</p>
       </div>
@@ -66,19 +88,19 @@ import HeroOffer from "./HeroOffer.astro";
     <div class="hero-video-wrapper">
       <div
         class="video-card"
-        id="open-video-btn"
-        role="button"
-        tabindex="0"
-        aria-label="Play Poppy's story video"
+        id="hero-video-card"
+        role="region"
+        aria-label="Kind Dental animated story video"
       >
-        <!-- Hero Family Image (Responsive for Desktop & Mobile) -->
-        <img
-          src="/hero-family.jpg"
-          alt="Kind Dental Family Care"
-          class="hero-family-image"
-          loading="eager"
-          onerror="this.classList.add('is-fallback')"
-        />
+        <!-- Animated video added from assets -->
+        <video
+          id="hero-main-video"
+          src="/animated-video-kind.mp4"
+          poster="/poster-animated-video.jpg"
+          class="hero-family-video"
+          preload="metadata"
+          playsinline
+        ></video>
         <div class="video-card-overlay"></div>
 
         <!-- Top-left custom arch corner mark from video -->
@@ -94,13 +116,14 @@ import HeroOffer from "./HeroOffer.astro";
               d="M 8 28 C 12 12, 28 12, 32 28"
               stroke="#181512"
               stroke-width="2.5"
-              stroke-linecap="round"></path>
+              stroke-linecap="round"
+            ></path>
             <circle cx="20" cy="18" r="2.2" fill="#181512"></circle>
           </svg>
         </div>
 
         <!-- Center Interactive Play Button -->
-        <div class="play-button-circle">
+        <div class="play-button-circle" id="hero-play-button" role="button" tabindex="0" aria-label="Play animated video">
           <svg
             viewBox="0 0 24 24"
             width="22"
@@ -125,14 +148,15 @@ import HeroOffer from "./HeroOffer.astro";
               d="M 8 16 C 12 28, 28 28, 32 16"
               stroke="#181512"
               stroke-width="2.5"
-              stroke-linecap="round"></path>
+              stroke-linecap="round"
+            ></path>
             <circle cx="15" cy="22" r="1.5" fill="#181512"></circle>
             <circle cx="25" cy="22" r="1.5" fill="#181512"></circle>
           </svg>
         </div>
 
         <div class="video-overlay-hint">
-          <span>Click to watch Poppy's story</span>
+          <span>Click to play animated video</span>
         </div>
       </div>
 
@@ -157,18 +181,22 @@ import HeroOffer from "./HeroOffer.astro";
     const distance = targetDate - now;
 
     if (distance > 0) {
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const totalDays = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const weeks = Math.floor(totalDays / 7);
+      const days = totalDays % 7;
       const hours = Math.floor(
         (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
       );
       const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
+      const wEl = document.getElementById("weeks-val");
       const dEl = document.getElementById("days-val");
       const hEl = document.getElementById("hours-val");
       const mEl = document.getElementById("minutes-val");
       const sEl = document.getElementById("seconds-val");
 
+      if (wEl) wEl.innerText = String(weeks);
       if (dEl) dEl.innerText = String(days);
       if (hEl) hEl.innerText = String(hours).padStart(2, "0");
       if (mEl) mEl.innerText = String(minutes).padStart(2, "0");
@@ -189,34 +217,91 @@ import HeroOffer from "./HeroOffer.astro";
   syncSpotsCount();
   window.addEventListener("storage", syncSpotsCount);
   window.addEventListener("kind-waitlist-updated", syncSpotsCount);
+
+  // Hero Video Player controls
+  const heroVideoCard = document.getElementById("hero-video-card");
+  const heroVideo = document.getElementById("hero-main-video") as HTMLVideoElement | null;
+  const heroPlayBtn = document.getElementById("hero-play-button");
+
+  if (heroVideo && heroVideoCard) {
+    function startVideo() {
+      if (!heroVideo || !heroVideoCard) return;
+      heroVideoCard.classList.add("is-playing");
+      heroVideo.controls = true;
+      heroVideo.play().catch(() => {});
+    }
+
+    heroVideoCard.addEventListener("click", () => {
+      if (heroVideo.paused) {
+        startVideo();
+      }
+    });
+
+    if (heroPlayBtn) {
+      heroPlayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startVideo();
+      });
+      heroPlayBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation();
+          startVideo();
+        }
+      });
+    }
+
+    heroVideo.addEventListener("play", () => {
+      heroVideoCard.classList.add("is-playing");
+      heroVideo.controls = true;
+    });
+
+    heroVideo.addEventListener("ended", () => {
+      heroVideoCard.classList.remove("is-playing");
+      heroVideo.controls = false;
+    });
+  }
 </script>
 
 <style>
   .hero-section {
-    padding: 30px 0 40px;
+    padding: 24px 0 36px;
     background-color: var(--bg-page);
   }
 
   .hero-top-grid {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 40px;
-    margin-bottom: 54px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: max-content minmax(400px, 600px);
+    grid-template-areas:
+      "headline family"
+      "countdown family";
+    align-content: center;
+    justify-content: center;
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 6px;
+    margin: 0 auto 36px;
+    max-width: 1000px;
   }
 
   .hero-headline-block {
-    flex: 1;
-    min-width: 290px;
+    grid-area: headline;
+    align-self: end;
+    justify-self: start;
+    width: 100%;
+    margin: 0;
   }
 
   .hero-title {
-    font-size: clamp(2rem, 4.5vw, 3.5rem);
-    line-height: 1.08;
+    font-size: clamp(2.35rem, 4.4vw, 3.8rem);
+    line-height: 1.06;
     color: var(--text-dark);
     font-weight: 600;
     letter-spacing: -0.025em;
+  }
+
+  .title-nowrap {
+    white-space: nowrap;
   }
 
   .sparkle-emoji {
@@ -224,45 +309,81 @@ import HeroOffer from "./HeroOffer.astro";
     filter: drop-shadow(0 2px 4px rgba(244, 191, 58, 0.4));
   }
 
-  .hero-countdown-block {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+  .wavy-underline.left {
+    width: 130px;
+    height: 13px;
+    margin: 6px 0 10px;
   }
 
   .countdown-badge-wrapper {
-    margin-bottom: 12px;
+    margin-top: 2px;
+    margin-bottom: 0;
   }
 
   .countdown-heading {
-    font-size: 1.25rem;
+    font-size: 1.35rem;
     font-weight: 600;
     color: var(--text-dark);
+  }
+
+  .hero-family-wrapper {
+    grid-area: family;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    align-self: center;
+    position: relative;
+    width: 100%;
+  }
+
+  .hero-family-img {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 32px rgba(24, 21, 18, 0.09));
+    transition: transform 0.3s ease;
+  }
+
+  .hero-family-img:hover {
+    transform: scale(1.02);
+  }
+
+  .hero-countdown-block {
+    grid-area: countdown;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: start;
+    justify-self: start;
+    width: 100%;
+    margin: 0;
   }
 
   .countdown-grid {
     display: flex;
     align-items: center;
     gap: 10px;
+    margin-top: 2px;
   }
 
   .countdown-card {
     background-color: #1f1b18;
     color: #ffffff;
-    width: 62px;
-    height: 68px;
-    border-radius: 12px;
+    width: 86px;
+    height: 82px;
+    border-radius: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
   }
 
   .countdown-value {
     font-family: var(--font-sans);
-    font-size: 1.45rem;
+    font-size: 1.7rem;
     font-weight: 700;
     line-height: 1;
     margin-bottom: 4px;
@@ -271,16 +392,49 @@ import HeroOffer from "./HeroOffer.astro";
 
   .countdown-label {
     font-family: var(--font-sans);
-    font-size: 0.62rem;
+    font-size: 0.65rem;
     font-weight: 700;
     color: #a9a29a;
     letter-spacing: 0.08em;
   }
 
+  .countdown-minutes-seconds {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    margin-bottom: 2px;
+  }
+
+  .countdown-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--brand-terracotta);
+    animation: livePulse 2s infinite ease-in-out;
+  }
+
+  @keyframes livePulse {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.9);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
+
   .countdown-subtext {
     font-size: 0.85rem;
     color: var(--text-muted);
-    margin-top: 10px;
+    margin-top: 4px;
   }
 
   /* Video Card */
@@ -295,8 +449,8 @@ import HeroOffer from "./HeroOffer.astro";
   .video-card {
     width: 100%;
     aspect-ratio: 16 / 9.8;
-    max-height: 400px;
-    background: linear-gradient(135deg, #f08253 0%, #f5a145 45%, #f6c043 100%);
+    max-height: 420px;
+    background: #181512;
     border: var(--border-width) solid var(--border-ink);
     border-radius: var(--radius-xl);
     box-shadow: 4px 4px 0px var(--border-ink);
@@ -316,7 +470,7 @@ import HeroOffer from "./HeroOffer.astro";
     box-shadow: 6px 6px 0px var(--border-ink);
   }
 
-  .hero-family-image {
+  .hero-family-video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -325,33 +479,31 @@ import HeroOffer from "./HeroOffer.astro";
     object-position: center;
     transition: transform 0.35s ease;
     z-index: 1;
+    background: #181512;
   }
 
-  .hero-family-image.is-fallback {
-    display: none;
-  }
-
-  .video-card:hover .hero-family-image {
-    transform: scale(1.03);
+  .video-card:hover .hero-family-video {
+    transform: scale(1.02);
   }
 
   .video-card-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(24, 21, 18, 0.12);
-    transition: background 0.25s ease;
+    background: rgba(24, 21, 18, 0.15);
+    transition: background 0.25s ease, opacity 0.25s ease;
     z-index: 2;
     pointer-events: none;
   }
 
   .video-card:hover .video-card-overlay {
-    background: rgba(24, 21, 18, 0.05);
+    background: rgba(24, 21, 18, 0.08);
   }
 
   .corner-mark {
     position: absolute;
     pointer-events: none;
     z-index: 3;
+    transition: opacity 0.25s ease;
   }
 
   .corner-mark.top-left {
@@ -376,6 +528,7 @@ import HeroOffer from "./HeroOffer.astro";
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     transition:
       transform 0.2s ease,
+      opacity 0.25s ease,
       background-color 0.2s ease;
     padding-left: 3px;
     z-index: 3;
@@ -402,10 +555,25 @@ import HeroOffer from "./HeroOffer.astro";
     opacity: 0;
     transition: opacity 0.2s ease;
     pointer-events: none;
+    z-index: 3;
   }
 
   .video-card:hover .video-overlay-hint {
     opacity: 1;
+  }
+
+  /* When video is actively playing */
+  .video-card.is-playing .video-card-overlay,
+  .video-card.is-playing .corner-mark,
+  .video-card.is-playing .play-button-circle,
+  .video-card.is-playing .video-overlay-hint {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .video-card.is-playing .hero-family-video {
+    z-index: 5;
+    transform: none;
   }
 
   /* Below Video CTA Group */
@@ -439,27 +607,137 @@ import HeroOffer from "./HeroOffer.astro";
 
   @media (max-width: 768px) {
     .hero-section {
-      padding: 20px 0 24px;
+      padding: 16px 0 24px;
     }
+
     .hero-top-grid {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 20px;
-      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "headline family"
+        "countdown countdown";
+      align-items: end;
+      column-gap: 12px;
+      row-gap: 16px;
+      margin-bottom: 30px;
     }
+
+    .hero-headline-block {
+      grid-area: headline;
+      min-width: 0;
+      max-width: none;
+      margin-left: 0;
+      padding-left: 0;
+      justify-self: stretch;
+      width: 100%;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 6.8vw, 2.35rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .wavy-underline.left {
+      width: 86px;
+      height: 9px;
+      margin: 6px 0 12px;
+    }
+
+    .countdown-badge-wrapper {
+      margin-top: 0;
+      margin-bottom: 4px;
+    }
+
+    .countdown-heading {
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .hero-family-wrapper {
+      grid-area: family;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      min-width: 0;
+    }
+
+    .hero-family-img {
+      width: 100%;
+      max-width: 195px;
+      height: auto;
+      object-fit: contain;
+      transform: translateY(2px);
+    }
+
     .hero-countdown-block {
+      grid-area: countdown;
+      width: 100%;
+      max-width: none;
+      margin-left: 0;
+      padding-left: 0;
+      justify-self: stretch;
       align-items: flex-start;
     }
+
     .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       width: 100%;
-      justify-content: space-between;
+      max-width: 320px;
+      gap: 8px;
     }
+
     .countdown-card {
-      flex: 1;
-      max-width: 72px;
+      width: 100%;
+      max-width: none;
+      height: 64px;
+      border-radius: 10px;
+      padding: 4px;
     }
+
+    .countdown-value {
+      font-size: 1.35rem;
+      margin-bottom: 2px;
+    }
+
+    .countdown-label {
+      font-size: 0.58rem;
+    }
+
+    .countdown-minutes-seconds {
+      font-size: 0.74rem;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+
+    .countdown-subtext {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      text-align: left;
+    }
+
     .hero-cta-group {
       margin-top: 22px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .hero-title {
+      font-size: 1.55rem;
+    }
+    .countdown-heading {
+      font-size: 1.05rem;
+    }
+    .countdown-card {
+      height: 58px;
+    }
+    .countdown-value {
+      font-size: 1.2rem;
+    }
+    .countdown-label {
+      font-size: 0.52rem;
     }
   }
 </style>

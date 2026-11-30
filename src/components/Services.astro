@@ -151,18 +151,19 @@
     <div class="services-media-wrapper">
       <div
         class="services-video-card"
-        id="services-video-btn"
-        data-open-video="true"
-        role="button"
-        tabindex="0"
-        aria-label="Play Kind Dental story video"
+        id="services-video-card"
+        role="region"
+        aria-label="Inside Kind Dental animated story video"
       >
-        <img
-          src="/jane-story.jpg"
-          alt="Kind Dental Studio Experience with Poppy"
-          class="services-video-img"
-          loading="lazy"
-        />
+        <!-- Animated video added from assets -->
+        <video
+          id="services-story-video"
+          src="/animated-video-kind.mp4"
+          poster="/poster-animated-video.jpg"
+          class="services-video-player"
+          preload="metadata"
+          playsinline
+        ></video>
 
         <div class="video-card-overlay"></div>
 
@@ -204,7 +205,7 @@
         </div>
 
         <!-- Center Interactive Play Button -->
-        <div class="play-button-circle">
+        <div class="play-button-circle" id="services-play-button" role="button" tabindex="0" aria-label="Play animated video">
           <svg
             viewBox="0 0 24 24"
             width="24"
@@ -223,7 +224,7 @@
         </div>
 
         <div class="video-overlay-hint">
-          <span>Click to watch the experience</span>
+          <span>Click to play animated video</span>
         </div>
       </div>
 
@@ -735,17 +736,35 @@
     box-shadow: 6px 6px 0px var(--border-ink);
   }
 
-  .services-video-img {
+  .services-video-player {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.35s ease;
+    z-index: 1;
+    background: #181512;
   }
 
-  .services-video-card:hover .services-video-img {
-    transform: scale(1.03);
+  .services-video-card:hover .services-video-player {
+    transform: scale(1.02);
+  }
+
+  /* When video is actively playing */
+  .services-video-card.is-playing .video-card-overlay,
+  .services-video-card.is-playing .corner-mark,
+  .services-video-card.is-playing .play-button-circle,
+  .services-video-card.is-playing .services-video-badge,
+  .services-video-card.is-playing .video-overlay-hint {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .services-video-card.is-playing .services-video-player {
+    z-index: 5;
+    transform: none;
   }
 
   .video-card-overlay {
@@ -1659,4 +1678,57 @@
     initServicesSlider();
   }
   document.addEventListener("astro:page-load", initServicesSlider);
+
+  // Services Video Player inline playback
+  function initServicesVideo() {
+    const servicesVideoCard = document.getElementById("services-video-card");
+    const servicesVideo = document.getElementById("services-story-video") as HTMLVideoElement | null;
+    const servicesPlayBtn = document.getElementById("services-play-button");
+
+    if (servicesVideo && servicesVideoCard) {
+      function startServicesVideo() {
+        if (!servicesVideo || !servicesVideoCard) return;
+        servicesVideoCard.classList.add("is-playing");
+        servicesVideo.controls = true;
+        servicesVideo.play().catch(() => {});
+      }
+
+      servicesVideoCard.addEventListener("click", () => {
+        if (servicesVideo.paused) {
+          startServicesVideo();
+        }
+      });
+
+      if (servicesPlayBtn) {
+        servicesPlayBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          startServicesVideo();
+        });
+        servicesPlayBtn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            startServicesVideo();
+          }
+        });
+      }
+
+      servicesVideo.addEventListener("play", () => {
+        servicesVideoCard.classList.add("is-playing");
+        servicesVideo.controls = true;
+      });
+
+      servicesVideo.addEventListener("ended", () => {
+        servicesVideoCard.classList.remove("is-playing");
+        servicesVideo.controls = false;
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initServicesVideo);
+  } else {
+    initServicesVideo();
+  }
+  document.addEventListener("astro:page-load", initServicesVideo);
 </script>
