@@ -5,7 +5,8 @@
 <section class="offer-section" id="founder-offer">
   <div class="container-narrow">
     <div class="offer-card editorial-card">
-      <div class="offer-header">
+      <div id="waitlist-form-container">
+        <div class="offer-header">
         <h2 class="offer-title font-serif">Be one of the first 1,000 🎉</h2>
         <div class="deposit-notice-pill font-sans">
           <strong>&pound;10 refundable deposit</strong> — Refundable before you book.
@@ -204,6 +205,7 @@
           Claim your Offer Now
         </button>
       </form>
+      </div>
 
       <!-- Success State Confirmation (hidden by default) -->
       <div
@@ -211,23 +213,49 @@
         id="waitlist-success"
         style="display: none;"
       >
-        <div class="success-badge-icon">🎉</div>
-        <h3 class="success-title font-serif">You're on the Founder List!</h3>
-        <p class="success-message" id="success-user-msg">
-          We've reserved your spot. We'll send your private founder invitation
-          before public booking opens.
+        <div class="success-badge-icon" aria-hidden="true">🎉</div>
+        <span class="success-eyebrow font-sans">You're almost there</span>
+        <h3 class="success-title font-serif">Check WhatsApp</h3>
+        <p class="success-message font-sans" id="success-user-msg">
+          Linda, our Kind Dental virtual assistant, will message you in the next minute.
         </p>
+
         <div class="founder-pass-card">
-          <span class="pass-tag">FOUNDER PASS</span>
-          <span class="pass-number" id="pass-number-display">SPOT #042</span>
-          <span class="pass-status">LOCKED IN · CENTRE:MK</span>
+          <span class="pass-tag font-sans">FOUNDERS PASS</span>
+          <span class="pass-deposit font-serif">&pound;10 refundable deposit</span>
+          <span class="pass-instruction font-sans">
+            Use the link in Linda's message to secure your pass.
+          </span>
         </div>
+
+        <div class="success-signoff font-sans">
+          <p class="signoff-primary">We look forward to seeing you at centre:mk!</p>
+          <p class="signoff-team">The Kind Dental team</p>
+        </div>
+
         <button
           type="button"
-          class="btn-pill-dark reset-waitlist-btn"
-          id="reset-waitlist-btn"
+          class="share-kind-btn font-sans"
+          id="share-kind-btn"
         >
-          Register Another Person
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span id="share-btn-label">Share Kind Dental with your friends</span>
         </button>
       </div>
     </div>
@@ -239,11 +267,12 @@
   const form = document.getElementById(
     "founder-waitlist-form",
   ) as HTMLFormElement | null;
+  const formContainer = document.getElementById("waitlist-form-container");
   const successBox = document.getElementById("waitlist-success");
   const progressFill = document.getElementById("progress-fill");
   const claimedCountEl = document.getElementById("claimed-count-text");
-  const passNumEl = document.getElementById("pass-number-display");
-  const resetBtn = document.getElementById("reset-waitlist-btn");
+  const shareBtn = document.getElementById("share-kind-btn");
+  const shareBtnLabel = document.getElementById("share-btn-label");
 
   function getStoredClaims(): number {
     const stored = localStorage.getItem("kind_spots_claimed");
@@ -259,18 +288,6 @@
     }
     // Also notify other counters across page
     window.dispatchEvent(new Event("kind-waitlist-updated"));
-  }
-
-  // Check if current user already submitted
-  const savedUser = localStorage.getItem("kind_founder_member");
-  if (savedUser && form && successBox) {
-    try {
-      const parsed = JSON.parse(savedUser);
-      form.style.display = "none";
-      successBox.style.display = "flex";
-      if (passNumEl)
-        passNumEl.textContent = `SPOT #${String(parsed.spot).padStart(3, "0")}`;
-    } catch (_) {}
   }
 
   renderClaimStatus();
@@ -373,22 +390,43 @@
 
       renderClaimStatus();
 
-      form.style.display = "none";
+      if (formContainer) {
+        formContainer.style.display = "none";
+      } else {
+        form.style.display = "none";
+      }
       if (successBox) {
         successBox.style.display = "flex";
-        if (passNumEl)
-          passNumEl.textContent = `SPOT #${String(currentClaims).padStart(3, "0")}`;
+        successBox.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     });
   }
 
-  if (resetBtn && form && successBox) {
-    resetBtn.addEventListener("click", () => {
-      form.reset();
-      form.style.display = "flex";
-      successBox.style.display = "none";
-      localStorage.removeItem("kind_founder_member");
-      localStorage.removeItem("kind_boxly_lead_id");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const shareData = {
+        title: "Kind Dental — Founders Pass",
+        text: "Join Kind Dental at centre:mk and lock in 50% off hygiene & teeth whitening with a £10 refundable deposit.",
+        url: window.location.origin,
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          return;
+        }
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(window.location.origin);
+        if (shareBtnLabel) {
+          shareBtnLabel.textContent = "Link copied! Share with your friends";
+          setTimeout(() => {
+            shareBtnLabel.textContent = "Share Kind Dental with your friends";
+          }, 2500);
+        }
+      } catch (_) {}
     });
   }
 
@@ -626,64 +664,122 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 16px;
+    gap: 10px;
     max-width: 480px;
     margin: 0 auto;
-    padding: 20px 0;
+    padding: 12px 0;
   }
 
   .success-badge-icon {
-    font-size: 3rem;
+    font-size: 2.3rem;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .success-eyebrow {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    line-height: 1.2;
   }
 
   .success-title {
-    font-size: 1.8rem;
+    font-size: clamp(2rem, 4.4vw, 2.7rem);
+    font-weight: 700;
     color: var(--text-dark);
+    line-height: 1.1;
+    margin: 2px 0 4px;
+    letter-spacing: -0.02em;
   }
 
   .success-message {
     font-size: 0.94rem;
     color: var(--text-muted);
     line-height: 1.5;
+    max-width: 390px;
+    margin-bottom: 6px;
   }
 
   .founder-pass-card {
     background: #ffffff;
     border: var(--border-width) solid var(--border-ink);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    padding: 20px 32px;
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: 2px 3px 0px var(--border-ink);
+    padding: 24px 32px;
+    width: 100%;
+    max-width: 440px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin: 12px 0;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 12px;
   }
 
   .pass-tag {
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.14em;
     color: var(--brand-terracotta);
+    text-transform: uppercase;
   }
 
-  .pass-number {
-    font-family: var(--font-serif);
-    font-size: 2rem;
+  .pass-deposit {
+    font-size: clamp(1.55rem, 3.2vw, 2rem);
     font-weight: 700;
     color: var(--text-dark);
+    line-height: 1.15;
   }
 
-  .pass-status {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #4bb58b;
+  .pass-instruction {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.4;
   }
 
-  .reset-waitlist-btn {
-    font-size: 0.85rem;
-    padding: 8px 18px;
-    margin-top: 8px;
+  .success-signoff {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .signoff-primary {
+    font-size: 0.94rem;
+    color: #4b4640;
+    font-weight: 500;
+  }
+
+  .signoff-team {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .share-kind-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background-color: #181512;
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-full, 9999px);
+    padding: 13px 26px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(24, 21, 18, 0.14);
+    transition:
+      transform 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .share-kind-btn:hover {
+    background-color: #2b2723;
+    transform: translateY(-1px);
+  }
+
+  .share-kind-btn:active {
+    transform: translateY(0);
   }
 
   @media (max-width: 640px) {
