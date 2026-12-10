@@ -1,0 +1,336 @@
+---
+// PoppyVideo.astro — Join Poppy heading and animated story video placed after the Founder Offer form
+---
+
+<section class="poppy-video-section" id="poppy-video">
+  <div class="container">
+    <div class="poppy-video-header">
+      <h2 class="sub-hero-heading font-serif">
+        Join Poppy and beat the rush 🏃
+      </h2>
+    </div>
+
+    <!-- Video Showcase Card -->
+    <div class="hero-video-wrapper">
+      <div
+        class="video-card"
+        id="hero-video-card"
+        role="region"
+        aria-label="Kind Dental animated story video"
+      >
+        <video
+          id="hero-main-video"
+          src="/animated-video-kind.mp4"
+          poster="/poster-animated-video.jpg"
+          class="hero-family-video"
+          preload="metadata"
+          playsinline
+        ></video>
+        <div class="video-card-overlay"></div>
+
+        <!-- Top-left custom arch corner mark -->
+        <div class="corner-mark top-left">
+          <svg
+            viewBox="0 0 40 40"
+            width="36"
+            height="36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M 8 28 C 12 12, 28 12, 32 28"
+              stroke="#181512"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            ></path>
+            <circle cx="20" cy="18" r="2.2" fill="#181512"></circle>
+          </svg>
+        </div>
+
+        <!-- Center Interactive Play Button -->
+        <div
+          class="play-button-circle"
+          id="hero-play-button"
+          role="button"
+          tabindex="0"
+          aria-label="Play animated video"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="#181512"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M 8 5 V 19 L 19 12 Z"></path>
+          </svg>
+        </div>
+
+        <!-- Bottom-right custom arch corner mark -->
+        <div class="corner-mark bottom-right">
+          <svg
+            viewBox="0 0 40 40"
+            width="36"
+            height="36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M 8 16 C 12 28, 28 28, 32 16"
+              stroke="#181512"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            ></path>
+            <circle cx="15" cy="22" r="1.5" fill="#181512"></circle>
+            <circle cx="25" cy="22" r="1.5" fill="#181512"></circle>
+          </svg>
+        </div>
+
+        <div class="video-overlay-hint">
+          <span>Click to play animated video</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initPoppyVideo() {
+    const heroVideoCard = document.getElementById("hero-video-card");
+    const heroVideo = document.getElementById(
+      "hero-main-video",
+    ) as HTMLVideoElement | null;
+    const heroPlayBtn = document.getElementById("hero-play-button");
+
+    if (!heroVideo || !heroVideoCard) return;
+
+    function startVideo() {
+      if (!heroVideo || !heroVideoCard) return;
+      heroVideoCard.classList.add("is-playing");
+      heroVideo.controls = true;
+      heroVideo.play().catch(() => {});
+    }
+
+    heroVideoCard.addEventListener("click", () => {
+      if (heroVideo.paused) {
+        startVideo();
+      }
+    });
+
+    if (heroPlayBtn) {
+      heroPlayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startVideo();
+      });
+      heroPlayBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation();
+          startVideo();
+        }
+      });
+    }
+
+    heroVideo.addEventListener("play", () => {
+      heroVideoCard.classList.add("is-playing");
+      heroVideo.controls = true;
+    });
+
+    heroVideo.addEventListener("ended", () => {
+      heroVideoCard.classList.remove("is-playing");
+      heroVideo.controls = false;
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPoppyVideo);
+  } else {
+    initPoppyVideo();
+  }
+  document.addEventListener("astro:page-load", initPoppyVideo);
+</script>
+
+<style>
+  .poppy-video-section {
+    padding: 20px 0 28px;
+    background-color: var(--bg-page);
+  }
+
+  .poppy-video-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .sub-hero-heading {
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 0;
+  }
+
+  /* Video Card */
+  .hero-video-wrapper {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .video-card {
+    width: 100%;
+    aspect-ratio: 16 / 9.8;
+    max-height: 420px;
+    background: #181512;
+    border: var(--border-width) solid var(--border-ink);
+    border-radius: var(--radius-xl);
+    box-shadow: 4px 4px 0px var(--border-ink);
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.22s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.22s ease;
+  }
+
+  .video-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 6px 6px 0px var(--border-ink);
+  }
+
+  .hero-family-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.35s ease;
+    z-index: 1;
+    background: #181512;
+  }
+
+  .video-card:hover .hero-family-video {
+    transform: scale(1.02);
+  }
+
+  .video-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 21, 18, 0.15);
+    transition:
+      background 0.25s ease,
+      opacity 0.25s ease;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .video-card:hover .video-card-overlay {
+    background: rgba(24, 21, 18, 0.08);
+  }
+
+  .corner-mark {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.25s ease;
+  }
+
+  .corner-mark.top-left {
+    top: 18px;
+    left: 20px;
+  }
+
+  .corner-mark.bottom-right {
+    bottom: 16px;
+    right: 20px;
+  }
+
+  .play-button-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: var(--border-width) solid var(--border-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transition:
+      transform 0.2s ease,
+      opacity 0.25s ease,
+      background-color 0.2s ease;
+    padding-left: 3px;
+    z-index: 3;
+  }
+
+  .video-card:hover .play-button-circle {
+    transform: scale(1.1);
+    background-color: #fffdf8;
+  }
+
+  .video-overlay-hint {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(24, 21, 18, 0.75);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .video-card:hover .video-overlay-hint {
+    opacity: 1;
+  }
+
+  /* When video is actively playing */
+  .video-card.is-playing .video-card-overlay,
+  .video-card.is-playing .corner-mark,
+  .video-card.is-playing .play-button-circle,
+  .video-card.is-playing .video-overlay-hint {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .video-card.is-playing .hero-family-video {
+    z-index: 5;
+    transform: none;
+  }
+
+  .poppy-cta-footer {
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .hero-join-btn {
+    padding: 12px 34px;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 768px) {
+    .poppy-video-section {
+      padding: 16px 0 32px;
+    }
+
+    .poppy-video-header {
+      margin-bottom: 18px;
+    }
+
+    .poppy-cta-footer {
+      margin-top: 20px;
+    }
+  }
+</style>
